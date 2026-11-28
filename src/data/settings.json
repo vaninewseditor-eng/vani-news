@@ -6,25 +6,11 @@
   "description": "VANI NEWS — पिथौरागढ़, उत्तराखंड और देश-दुनिया की ताज़ा खबरें। आम आदमी की आवाज।",
   "logo": "/uploads/logo.png",
   "brand_color": "#d30c14",
-  "site_url": "https://vani-news.pages.dev",
-  "locale": "hi-IN",
-  "timezone": "Asia/Kolkata",
-  "show_ticker": true,
-  "protect_content": false,
-  "ticker_label": "ब्रेकिंग",
-  "ticker_color": "#161414",
-  "auto_delete_days": 5,
-  "whatsapp_channel": "https://chat.whatsapp.com/Gz1JgXIpst7KDSbHyOT1P0",
-  "telegram_channel": "",
-  "app": {
-    "play_store": "",
-    "app_store": ""
-  },
   "social": {
-    "x": "",
-    "facebook": "",
+    "facebook": "https://www.facebook.com/kapilbhattji",
     "instagram": "",
-    "youtube": "",
+    "youtube": "https://www.youtube.com/@vaninews",
+    "x": "",
     "whatsapp": "https://chat.whatsapp.com/Gz1JgXIpst7KDSbHyOT1P0"
   },
   "follow": {
@@ -43,6 +29,21 @@
     "title": "",
     "text": ""
   },
+  "site_url": "https://vani-news.pages.dev",
+  "locale": "hi-IN",
+  "timezone": "Asia/Kolkata",
+  "protect_content": false,
+  "show_ticker": true,
+  "ticker_label": "ब्रेकिंग",
+  "ticker_color": "#ff0000",
+  "whatsapp_channel": "https://chat.whatsapp.com/Gz1JgXIpst7KDSbHyOT1P0",
+  "telegram_channel": "",
+  "auto_delete_days": 10,
+  "app": {
+    "play_store": "",
+    "app_store": "",
+    "android_apk": ""
+  },
   "quotes": [
     "मेहनत इतनी खामोशी से करो कि सफलता शोर मचा दे।",
     "छोटे-छोटे कदम ही बड़ी मंज़िल तक पहुंचाते हैं।",
@@ -57,5 +58,5 @@
     "payee_name": "KAPIL BHATT",
     "note": "स्वतंत्र और निष्पक्ष पत्रकारिता को सहयोग करें।"
   },
-  "footer_note": "पंजीकरण सं. UDYAM-UK-09-0000784 | न्यू राई, पिथौरागढ़, उत्तराखंड 262501"
+  "footer_note": "पंजीकरण सं. UDYAM-UK-09-0000784 | न्यू रई, पिथौरागढ़, उत्तराखंड 262501"
 }
