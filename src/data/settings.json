@@ -1,0 +1,61 @@
+{
+  "theme": "samachar",
+  "language": "hi",
+  "site_title": "VANI NEWS",
+  "tagline": "आम आदमी की आवाज",
+  "description": "VANI NEWS — पिथौरागढ़, उत्तराखंड और देश-दुनिया की ताज़ा खबरें। आम आदमी की आवाज।",
+  "logo": "/uploads/logo.png",
+  "brand_color": "#d30c14",
+  "site_url": "https://vani-news.pages.dev",
+  "locale": "hi-IN",
+  "timezone": "Asia/Kolkata",
+  "show_ticker": true,
+  "protect_content": false,
+  "ticker_label": "ब्रेकिंग",
+  "ticker_color": "#161414",
+  "auto_delete_days": 5,
+  "whatsapp_channel": "https://chat.whatsapp.com/Gz1JgXIpst7KDSbHyOT1P0",
+  "telegram_channel": "",
+  "app": {
+    "play_store": "",
+    "app_store": ""
+  },
+  "social": {
+    "x": "",
+    "facebook": "",
+    "instagram": "",
+    "youtube": "",
+    "whatsapp": "https://chat.whatsapp.com/Gz1JgXIpst7KDSbHyOT1P0"
+  },
+  "follow": {
+    "show": true,
+    "facebook": "",
+    "instagram": "",
+    "youtube": "",
+    "youtube_views": "",
+    "youtube_channel": "",
+    "youtube_api_key": ""
+  },
+  "subscribe_popup": {
+    "show": false,
+    "delay": 6,
+    "days": 7,
+    "title": "",
+    "text": ""
+  },
+  "quotes": [
+    "मेहनत इतनी खामोशी से करो कि सफलता शोर मचा दे।",
+    "छोटे-छोटे कदम ही बड़ी मंज़िल तक पहुंचाते हैं।",
+    "जो बीत गया उस पर पछताने के बजाय, आने वाले कल को बेहतर बनाइए।",
+    "सच्चाई की राह कठिन ज़रूर है, पर उसका अंत हमेशा सुंदर होता है।",
+    "ज्ञान बांटने से बढ़ता है, इसलिए सीखते रहिए और सिखाते रहिए।",
+    "हर सुबह एक नया मौका है, उसे पूरे मन से जीइए।",
+    "दूसरों की मदद करना ही सबसे बड़ी सेवा है।"
+  ],
+  "donate": {
+    "upi_id": "kapilbhattji@axl",
+    "payee_name": "KAPIL BHATT",
+    "note": "स्वतंत्र और निष्पक्ष पत्रकारिता को सहयोग करें।"
+  },
+  "footer_note": "पंजीकरण सं. UDYAM-UK-09-0000784 | न्यू राई, पिथौरागढ़, उत्तराखंड 262501"
+}
