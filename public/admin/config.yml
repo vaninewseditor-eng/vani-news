@@ -6,7 +6,7 @@
 
 backend:
   name: github
-  repo: YOUR-GITHUB-USERNAME/ananta-newz # ← change to your GitHub "user/repo"
+  repo: https://github.com/vaninewseditor-eng/vani-news # ← change to your GitHub "user/repo"
   branch: main
 
 site_url: https://vani-news.pages.dev
