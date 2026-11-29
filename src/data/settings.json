@@ -15,9 +15,9 @@
   },
   "follow": {
     "show": true,
-    "facebook": "",
+    "facebook": "12.5K",
     "instagram": "",
-    "youtube": "",
+    "youtube": "2K",
     "youtube_views": "",
     "youtube_channel": "",
     "youtube_api_key": ""
@@ -34,7 +34,7 @@
   "timezone": "Asia/Kolkata",
   "protect_content": false,
   "show_ticker": true,
-  "ticker_label": "ब्रेकिंग",
+  "ticker_label": "मेहनत इतनी खामोशी से करो कि सफलता शोर मचा दे।",
   "ticker_color": "#ff0000",
   "whatsapp_channel": "https://chat.whatsapp.com/Gz1JgXIpst7KDSbHyOT1P0",
   "telegram_channel": "",
