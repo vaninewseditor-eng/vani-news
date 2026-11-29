@@ -1,3 +1,14 @@
 {
-  "ads": []
+  "ads": [
+    {
+      "name": "RK",
+      "active": true,
+      "placement": "after-story",
+      "order": null,
+      "slide": false,
+      "image": "/uploads/ADD.webp",
+      "link": "",
+      "code": ""
+    }
+  ]
 }
