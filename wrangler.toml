@@ -1,0 +1,8 @@
+# Cloudflare Workers deployment for the Astro static site.
+# The Astro build writes the complete site to ./dist.
+name = "vani-news"
+compatibility_date = "2026-11-29"
+workers_dev = true
+
+[assets]
+directory = "./dist"
