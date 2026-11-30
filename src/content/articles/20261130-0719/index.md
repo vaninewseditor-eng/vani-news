@@ -4,7 +4,7 @@ excerpt: उत्तराखंड उच्च न्यायालय न�
 category: pithoragarh
 author: kapil-bhatt
 date: 2026-11-30T01:49:00Z
-cover: ''
+cover: WhatsApp Image 2026-11-29 at 4.58.49 PM.webp
 cover_alt: ''
 cover_caption: ''
 photos: []
