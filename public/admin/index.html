@@ -65,10 +65,29 @@
         text-decoration: none;
         box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
       }
+      .ai-helper--rashifal {
+        bottom: 66px;
+        background: #b45309;
+      }
+      .ai-helper[hidden] {
+        display: none;
+      }
     </style>
   </head>
   <body>
     <a class="ai-helper" href="ai.html">AI से खबर लिखें</a>
+    <!-- "आज का राशिफल" helper (rashifal.html): only on sites that have a राशिफल section. -->
+    <a class="ai-helper ai-helper--rashifal" href="rashifal.html" hidden>आज का राशिफल</a>
+    <script>
+      fetch('../app/v1/home.json', { cache: 'no-cache' })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((home) => {
+          if (home?.categories?.some((c) => c.id === 'rashifal' || /राशिफल/.test(c.name))) {
+            document.querySelector('.ai-helper--rashifal').hidden = false;
+          }
+        })
+        .catch(() => {});
+    </script>
     <!-- Sveltia CMS: free, open-source, Git-based admin panel. Configuration lives in ./config.yml
          The version is pinned on purpose: an unpinned link jumped to 5.0 on 2026-11-26 and broke every
          client's admin panel at once. Only change the number after testing the new version on one site. -->

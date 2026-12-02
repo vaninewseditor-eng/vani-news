@@ -1,0 +1,508 @@
+<!doctype html>
+<html lang="hi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>आज का राशिफल · Admin</title>
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+    <!--
+      "आज का राशिफल" helper (the "आज का राशिफल" button in the admin). The admin copies a ready prompt with
+      today's date into ChatGPT or Gemini, pastes the answer back, and gets a new story in the राशिफल section
+      with the title, summary, tags and all 12 signs filled in (Sveltia CMS reads them from the address).
+      Same pattern as ai.html; nothing here talks to any AI service itself.
+    -->
+    <style>
+      :root {
+        --bg: #fbf6ee;
+        --card: #fff;
+        --text: #1d1a16;
+        --muted: #635c52;
+        --line: #eadfce;
+        --accent: #b45309;
+        --accent-soft: #fdf0dc;
+        --ok: #15803d;
+        --warn: #b45309;
+        font: 16px/1.55 'Noto Sans Devanagari', 'Mukta', system-ui, -apple-system, 'Segoe UI', sans-serif;
+        color-scheme: light;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+      }
+      header {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 16px;
+        background: #3b2208;
+        color: #fff;
+      }
+      header a {
+        color: #fff;
+        text-decoration: none;
+        font-weight: 600;
+        padding: 8px 12px;
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.14);
+        white-space: nowrap;
+      }
+      header h1 {
+        flex: 1;
+        margin: 0;
+        font-size: 18px;
+      }
+      main {
+        max-width: 860px;
+        margin: 0 auto;
+        padding: 20px 16px 60px;
+        display: grid;
+        gap: 18px;
+      }
+      .step {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 18px 18px 20px;
+      }
+      .step h2 {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 0 0 6px;
+        font-size: 18px;
+      }
+      .num {
+        display: grid;
+        place-items: center;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background: var(--accent);
+        color: #fff;
+        font-size: 15px;
+        flex: none;
+      }
+      .step p {
+        margin: 0 0 12px;
+        color: var(--muted);
+      }
+      .date {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 12px;
+        font-weight: 700;
+      }
+      .date input {
+        min-height: 40px;
+        padding: 0 10px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        font: inherit;
+      }
+      textarea {
+        width: 100%;
+        min-height: 170px;
+        padding: 12px 14px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        font: 14px/1.6 inherit;
+        font-family: inherit;
+        color: var(--text);
+        background: #fffdf9;
+        resize: vertical;
+      }
+      #answer {
+        min-height: 240px;
+        background: #fff;
+      }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 12px;
+      }
+      button,
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 44px;
+        padding: 0 18px;
+        border: 0;
+        border-radius: 22px;
+        font: 700 15px/1 inherit;
+        font-family: inherit;
+        cursor: pointer;
+        text-decoration: none;
+      }
+      .primary {
+        background: var(--accent);
+        color: #fff;
+      }
+      .secondary {
+        background: var(--accent-soft);
+        color: #78350f;
+      }
+      .big {
+        min-height: 52px;
+        font-size: 17px;
+        padding: 0 26px;
+      }
+      button:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+      .status {
+        margin-top: 10px;
+        font-weight: 600;
+      }
+      .status.ok {
+        color: var(--ok);
+      }
+      .status.bad {
+        color: #b91c1c;
+      }
+      .signs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 10px;
+      }
+      .sign {
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 13px;
+        font-weight: 700;
+        background: #fee2e2;
+        color: #991b1b;
+      }
+      .sign.found {
+        background: #dcfce7;
+        color: #166534;
+      }
+      .fields {
+        display: grid;
+        gap: 10px;
+        margin-top: 14px;
+      }
+      .field {
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 10px 12px;
+        background: #fffdf9;
+      }
+      .field__head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--muted);
+      }
+      .field__head button {
+        min-height: 32px;
+        padding: 0 12px;
+        font-size: 13px;
+        background: var(--accent-soft);
+        color: #78350f;
+      }
+      .field__value {
+        margin-top: 4px;
+        white-space: pre-wrap;
+        word-break: break-word;
+        max-height: 220px;
+        overflow: auto;
+      }
+      .warn {
+        color: var(--warn);
+        font-weight: 600;
+        font-size: 14px;
+      }
+      .tip {
+        font-size: 14px;
+        color: var(--muted);
+        margin-top: 10px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>आज का राशिफल</h1>
+      <a href="./">← एडमिन पैनल</a>
+    </header>
+
+    <main>
+      <section class="step">
+        <h2><span class="num">1</span>यह प्रॉम्प्ट कॉपी करें</h2>
+        <label class="date">तारीख: <input type="date" id="day" /></label>
+        <p>तारीख अपने-आप आज की है। प्रॉम्प्ट में तारीख और राशिफल का पूरा फ़ॉर्मेट पहले से लिखा है।</p>
+        <textarea id="prompt" readonly></textarea>
+        <div class="row">
+          <button type="button" class="primary" id="copy-prompt">प्रॉम्प्ट कॉपी करें</button>
+        </div>
+        <div class="status" id="copy-status" role="status"></div>
+      </section>
+
+      <section class="step">
+        <h2><span class="num">2</span>ChatGPT या Gemini में पेस्ट करके भेजें</h2>
+        <p>कुछ और लिखने की ज़रूरत नहीं — सिर्फ़ प्रॉम्प्ट पेस्ट करके भेज दें।</p>
+        <div class="row">
+          <a class="btn secondary" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT खोलें</a>
+          <a class="btn secondary" href="https://gemini.google.com/app" target="_blank" rel="noopener">Gemini खोलें</a>
+        </div>
+      </section>
+
+      <section class="step">
+        <h2><span class="num">3</span>पूरा जवाब यहां पेस्ट करें</h2>
+        <p>जवाब के नीचे वाले <b>Copy</b> बटन से कॉपी करें और यहां पेस्ट करें। 12 की 12 राशियां हरी होनी चाहिए।</p>
+        <textarea id="answer" placeholder="## मेष (Aries)&#10;आज का दिन…&#10;**शुभ रंग:** लाल | **शुभ अंक:** 9&#10;&#10;## वृषभ (Taurus)&#10;…"></textarea>
+        <div class="signs" id="signs"></div>
+        <div class="status" id="parse-status" role="status"></div>
+        <div class="fields" id="fields" hidden></div>
+      </section>
+
+      <section class="step">
+        <h2><span class="num">4</span>एडमिन में राशिफल भरें</h2>
+        <p>नई खबर का पेज खुलेगा — शीर्षक, सारांश, श्रेणी "राशिफल", टैग और पूरा राशिफल अपने-आप भरा होगा।</p>
+        <button type="button" class="primary big" id="fill" disabled>एडमिन में राशिफल भरें →</button>
+        <p class="tip">उसके बाद चाहें तो एक फोटो जोड़ें, एक बार पढ़ लें और <b>Save</b> दबाएं।<br />अगर कोई खाना खाली दिखे, तो ऊपर उस खाने के “कॉपी” बटन से कॉपी करके पेस्ट कर दें।</p>
+      </section>
+    </main>
+
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const SIGNS = [
+        ['मेष', 'Aries'],
+        ['वृषभ', 'Taurus'],
+        ['मिथुन', 'Gemini'],
+        ['कर्क', 'Cancer'],
+        ['सिंह', 'Leo'],
+        ['कन्या', 'Virgo'],
+        ['तुला', 'Libra'],
+        ['वृश्चिक', 'Scorpio'],
+        ['धनु', 'Sagittarius'],
+        ['मकर', 'Capricorn'],
+        ['कुंभ', 'Aquarius'],
+        ['मीन', 'Pisces'],
+      ];
+      // Other spellings AI answers use for the same signs.
+      const ALIASES = { वृषभ: ['वृष'], कुंभ: ['कुम्भ'], वृश्चिक: ['वृश्चक'] };
+      let site = 'हमारी न्यूज़ वेबसाइट';
+      let timeZone = 'Asia/Kolkata';
+      let categories = [];
+      let story = null;
+
+      const today = () => new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+      const chosenDate = () => new Date(`${$('day').value || today()}T12:00:00`);
+      const hindiDate = () => new Intl.DateTimeFormat('hi-IN', { day: 'numeric', month: 'long', year: 'numeric' }).format(chosenDate());
+      const weekday = () => new Intl.DateTimeFormat('hi-IN', { weekday: 'long' }).format(chosenDate());
+
+      function buildPrompt() {
+        return `तुम एक अनुभवी हिंदी ज्योतिष लेखक हो। "${site}" वेबसाइट के लिए ${weekday()}, ${hindiDate()} का दैनिक राशिफल लिखो।
+
+नियम:
+- भाषा: सरल, साफ़ और सही हिंदी (देवनागरी), जैसी हिंदी अख़बारों के राशिफल में होती है।
+- 12 की 12 राशियां, इसी क्रम में: ${SIGNS.map(([h]) => h).join(', ')}।
+- हर राशि के लिए 3–4 छोटे वाक्य: काम/व्यापार, धन, परिवार/रिश्ते और सेहत।
+- भाषा सकारात्मक और संतुलित रखो। डराने वाली भविष्यवाणी, दवा, कानूनी या पैसा लगाने की सलाह मत दो।
+
+जवाब ठीक इसी फ़ॉर्मेट में दो। इसके अलावा कुछ भी मत लिखो — न शुरुआत में भूमिका, न आख़िर में कोई नोट:
+
+## मेष (Aries)
+(3–4 वाक्य)
+**शुभ रंग:** … | **शुभ अंक:** …
+
+## वृषभ (Taurus)
+(3–4 वाक्य)
+**शुभ रंग:** … | **शुभ अंक:** …
+
+…इसी तरह मीन (Pisces) तक सभी 12 राशियां।`;
+      }
+
+      function refreshPrompt() {
+        $('prompt').value = buildPrompt();
+        $('copy-status').textContent = '';
+        if ($('answer').value.trim()) $('answer').dispatchEvent(new Event('input'));
+      }
+
+      fetch('../app/v1/home.json', { cache: 'no-cache' })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((home) => {
+          if (home?.site?.title) site = home.site.title;
+          if (home?.site?.timezone) timeZone = home.site.timezone;
+          if (home?.categories) categories = home.categories;
+          $('day').value = today();
+          refreshPrompt();
+        })
+        .catch(() => refreshPrompt());
+      $('day').value = today();
+      $('day').addEventListener('change', refreshPrompt);
+      refreshPrompt();
+
+      async function copyText(text, statusEl, msg) {
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch {
+          const t = document.createElement('textarea');
+          t.value = text;
+          document.body.append(t);
+          t.select();
+          document.execCommand('copy');
+          t.remove();
+        }
+        if (statusEl) {
+          statusEl.textContent = msg;
+          statusEl.className = 'status ok';
+        }
+      }
+
+      $('copy-prompt').addEventListener('click', () =>
+        copyText($('prompt').value, $('copy-status'), '✓ कॉपी हो गया — अब ChatGPT या Gemini में पेस्ट करके भेज दें।'),
+      );
+
+      // Which sign (index) a line is the heading of, or -1. Copied answers arrive as "## मेष (Aries)",
+      // "**मेष राशि**", "1. मेष ♈" or plain "मेष (Aries):" — all count; a long sentence that merely
+      // mentions a sign does not.
+      function signOf(line) {
+        const bare = line
+          .replace(/[#*_>`]/g, '')
+          .replace(/^[\s\d.)-]+/, '')
+          .replace(/[♈-♓️]/g, '')
+          .trim();
+        if (!bare || bare.length > 40) return -1;
+        return SIGNS.findIndex(([h, en]) => [h, ...(ALIASES[h] || [])].some((n) => bare.startsWith(n)) || bare.toLowerCase().startsWith(en.toLowerCase()));
+      }
+
+      // Rebuilds a clean "## मेष (Aries)" … body from whatever was pasted; drops chatter before the first
+      // sign and after the last sign's lucky colour/number line.
+      function readAnswer(text) {
+        const lines = text.replace(/\r/g, '').split('\n');
+        const parts = [];
+        let current = null;
+        for (const line of lines) {
+          const i = signOf(line);
+          if (i >= 0 && !parts.some((p) => p.index === i)) {
+            current = { index: i, lines: [] };
+            parts.push(current);
+          } else if (current) current.lines.push(line);
+        }
+        const last = parts[parts.length - 1];
+        if (last) {
+          const end = last.lines.findIndex((l) => /शुभ\s*अंक|शुभ\s*रंग/.test(l));
+          if (end >= 0) last.lines = last.lines.slice(0, end + 1);
+        }
+        parts.sort((a, b) => a.index - b.index);
+        const body = parts
+          .map((p) => {
+            const [h, en] = SIGNS[p.index];
+            const content = p.lines.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+            return `## ${h} (${en})\n\n${content}`;
+          })
+          .join('\n\n');
+        return { body, found: new Set(parts.filter((p) => p.lines.join('').trim()).map((p) => p.index)) };
+      }
+
+      // The site's राशिफल section, or the closest match (a धर्म/ज्योतिष section).
+      function pickCategory() {
+        return (
+          categories.find((c) => c.id === 'rashifal') ||
+          categories.find((c) => /राशिफल/.test(c.name)) ||
+          categories.find((c) => /ज्योतिष/.test(c.name) || c.id === 'jyotish') ||
+          categories.find((c) => c.id === 'dharm' || /धर्म/.test(c.name))
+        );
+      }
+
+      function showSigns(found) {
+        $('signs').replaceChildren(
+          ...SIGNS.map(([h], i) => {
+            const el = document.createElement('span');
+            el.className = 'sign' + (found.has(i) ? ' found' : '');
+            el.textContent = (found.has(i) ? '✓ ' : '✗ ') + h;
+            return el;
+          }),
+        );
+      }
+
+      function showFields(s) {
+        const rows = [
+          ['शीर्षक', s.title],
+          ['सारांश', s.excerpt],
+          ['श्रेणी', s.categoryName ? `${s.categoryName} (${s.category})` : ''],
+          ['टैग', s.tags.join(', ')],
+          ['राशिफल', s.body],
+        ];
+        $('fields').replaceChildren(
+          ...rows.map(([label, value]) => {
+            const el = document.createElement('div');
+            el.className = 'field';
+            el.innerHTML = '<div class="field__head"><span></span><button type="button">कॉपी</button></div><div class="field__value"></div>';
+            el.querySelector('span').textContent = label;
+            el.querySelector('.field__value').textContent = value || '—';
+            el.querySelector('button').addEventListener('click', (e) => copyText(value || '', null).then(() => (e.target.textContent = '✓ कॉपी')));
+            return el;
+          }),
+        );
+        $('fields').hidden = false;
+      }
+
+      $('answer').addEventListener('input', () => {
+        const text = $('answer').value.trim();
+        const status = $('parse-status');
+        story = null;
+        $('fill').disabled = true;
+        $('fields').hidden = true;
+        $('signs').replaceChildren();
+        if (!text) return (status.textContent = '');
+        const { body, found } = readAnswer(text);
+        showSigns(found);
+        const missing = SIGNS.filter((_, i) => !found.has(i)).map(([h]) => h);
+        if (missing.length) {
+          status.className = 'status bad';
+          status.textContent =
+            missing.length === 12
+              ? 'जवाब में राशियां नहीं मिलीं। ChatGPT के जवाब के नीचे वाले Copy बटन से पूरा जवाब कॉपी करके दोबारा पेस्ट करें।'
+              : `ये राशियां नहीं मिलीं: ${missing.join(', ')}। ChatGPT से कहें: "${missing.join(', ')} का राशिफल भी उसी फ़ॉर्मेट में लिखो" और पूरा जवाब दोबारा पेस्ट करें।`;
+          return;
+        }
+        const cat = pickCategory();
+        const warnings = [];
+        if (categories.length && !cat) warnings.push('आपकी वेबसाइट में "राशिफल" श्रेणी नहीं है — एडमिन में श्रेणी खुद चुनें (या पहले श्रेणियां में "राशिफल" बनाएं)।');
+        else if (cat && cat.id !== 'rashifal') warnings.push(`"राशिफल" श्रेणी नहीं मिली, इसलिए "${cat.name}" चुनी है।`);
+        story = {
+          title: `आज का राशिफल ${hindiDate()}: जानिए कैसा रहेगा मेष से मीन तक सभी राशियों का दिन`,
+          excerpt: `${weekday()}, ${hindiDate()} — पढ़ें सभी 12 राशियों का दैनिक राशिफल, शुभ रंग और शुभ अंक।`,
+          category: cat?.id ?? (categories.length ? '' : 'rashifal'),
+          categoryName: cat?.name ?? '',
+          tags: ['राशिफल', 'ज्योतिष', 'आज का राशिफल'],
+          body: `${body}\n\n*यह राशिफल ज्योतिष मान्यताओं पर आधारित है। किसी भी बड़े फैसले से पहले विशेषज्ञ की सलाह लें।*`,
+        };
+        status.className = 'status ok';
+        status.innerHTML = '✓ राशिफल तैयार है — नीचे जांच लें।' + warnings.map((w) => `<br><span class="warn">⚠ ${w}</span>`).join('');
+        showFields(story);
+        $('fill').disabled = false;
+      });
+
+      // Opens the admin's "new story" page with every field filled in (Sveltia CMS reads them from the address).
+      $('fill').addEventListener('click', () => {
+        if (!story) return;
+        const fields = { title: story.title, excerpt: story.excerpt, category: story.category, tags: story.tags.join(','), body: story.body };
+        const query = Object.entries(fields)
+          .filter(([, v]) => v)
+          .map(([k, v]) => `${k}=${encodeURIComponent(v)}`)
+          .join('&');
+        location.href = `./#/collections/articles/new?${query}`;
+      });
+    </script>
+  </body>
+</html>
