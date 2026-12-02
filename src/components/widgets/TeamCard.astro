@@ -1,0 +1,33 @@
+---
+// Sidebar card linking to the "हमारी टीम से जुड़ें" page; shown only once Settings has a form link.
+import { joinTeam } from '../../lib/join';
+import { t } from '../../lib/i18n';
+import { url } from '../../lib/url';
+
+const join = joinTeam();
+---
+
+{
+  join && (
+    <section class="w-card w-team">
+      <h2 class="w-card__title">{join.title || t('joinTeam')}</h2>
+      <p class="w-team__text">{t('joinNeedDetails')}</p>
+      <a class="btn btn--brand w-team__btn" href={url('join-our-team/')}>
+        {t('fillForm')}
+      </a>
+    </section>
+  )
+}
+
+<style>
+  .w-team__text {
+    margin: 0 0 0.8rem;
+    color: var(--muted, #666);
+    font-size: 0.92rem;
+    line-height: 1.5;
+  }
+  .w-team__btn {
+    width: 100%;
+    justify-content: center;
+  }
+</style>

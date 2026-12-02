@@ -25,8 +25,9 @@ const today = new Intl.DateTimeFormat(settings.locale, {
   timeZone: settings.timezone,
 }).format(new Date());
 const isCurrent = (key?: string) => (key && (active === key || activeTop === key) ? 'page' : undefined);
-// Phone menu chips: every section, with sub-sections (e.g. each state) right after their parent.
-const chips = sections.flatMap((c) => [c, ...c.kids]);
+// Phone menu chips: every section; a section's sub-sections (e.g. the 13 districts of Uttarakhand) appear
+// right after it only while that section or one of them is open, so the row stays short everywhere else.
+const chips = sections.flatMap((c) => [c, ...(activeTop === c.id ? c.kids : [])]);
 ---
 
 <div class="sm-topbar">

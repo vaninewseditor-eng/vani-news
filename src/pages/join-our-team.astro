@@ -1,0 +1,91 @@
+---
+// "हमारी टीम से जुड़ें": the application form for reporters/stringers. The form itself is the channel's own
+// Google Form (see src/lib/join.ts); this page shows it inside the site, with a button as a fallback.
+import { Layout } from '@theme';
+import { settings } from '../lib/content';
+import { joinTeam } from '../lib/join';
+import { t } from '../lib/i18n';
+import { url } from '../lib/url';
+
+const join = joinTeam();
+const title = join?.title || t('joinTeam');
+const text = join?.text || t('joinTeamText', { site: settings.site_title });
+---
+
+<Layout title={title} description={text}>
+  <div class="container">
+    <header class="page-head page-head--narrow">
+      <h1 class="page-head__title">{title}</h1>
+      <p class="page-head__desc">{text}</p>
+    </header>
+
+    {
+      join ? (
+        <div class="join-team">
+          <ul class="join-team__needs">
+            <li>{t('joinNeedDetails')}</li>
+            <li>{t('joinNeedPhoto')}</li>
+            <li>{t('joinNeedId')}</li>
+            <li>{t('joinNeedEducation')}</li>
+          </ul>
+          <a class="join-team__btn" href={join.url} target="_blank" rel="noopener">
+            {t('fillForm')}
+          </a>
+          {join.embed && (
+            <iframe class="join-team__form" src={join.embed} title={title} loading="lazy">
+              {t('loading')}
+            </iframe>
+          )}
+          <p class="join-team__note">{t('joinTeamPrivacy', { site: settings.site_title })}</p>
+        </div>
+      ) : (
+        <div class="prose">
+          <p>
+            {t('joinTeamSoon')} <a href={url('contact/')}>{t('contactUs')}</a>
+          </p>
+        </div>
+      )
+    }
+  </div>
+</Layout>
+
+<style>
+  .join-team {
+    max-width: 46rem;
+    margin: 0 auto 3rem;
+    display: grid;
+    gap: 1.1rem;
+  }
+  .join-team__needs {
+    margin: 0;
+    padding: 1rem 1.25rem 1rem 2.2rem;
+    border: 1px solid var(--line, #ddd);
+    border-radius: 12px;
+    background: var(--surface, #fff);
+    color: var(--ink, #111);
+    line-height: 1.7;
+  }
+  .join-team__btn {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    padding: 0.75rem 1.4rem;
+    border-radius: 999px;
+    background: var(--accent, var(--brand, #c00));
+    color: var(--on-accent, var(--on-brand, #fff));
+    font: 700 1rem/1.2 var(--font-ui, system-ui, sans-serif);
+    text-decoration: none;
+  }
+  .join-team__form {
+    width: 100%;
+    height: 1500px;
+    border: 1px solid var(--line, #ddd);
+    border-radius: 12px;
+    background: #fff;
+  }
+  .join-team__note {
+    margin: 0;
+    color: var(--muted, #666);
+    font-size: 0.9rem;
+  }
+</style>

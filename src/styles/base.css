@@ -1347,3 +1347,16 @@ figcaption {
 @media (prefers-reduced-motion: reduce) {
   .subpop, .subpop__box { transition: none; }
 }
+
+/* Ticker label: a long label (someone typed a whole sentence into "टिकर लेबल") must not push the
+   scrolling news out of the strip, so it is capped and cut with "…". Shared by every theme. */
+.ticker__label {
+  max-width: min(42%, 13rem);
+  overflow: hidden;
+}
+.ticker__label-text {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}

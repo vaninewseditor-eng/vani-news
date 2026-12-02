@@ -6,11 +6,11 @@
 
 backend:
   name: github
-  repo: vaninewseditor-eng/vani-news # ← change to your GitHub "user/repo"
+  repo: vaninewseditor-eng/vani-news
   branch: main
 
-site_url: https://vani-news.pages.dev
-display_url: https://vani-news.pages.dev
+site_url: https://vani-news.vaninewseditor.workers.dev
+display_url: https://vani-news.vaninewseditor.workers.dev
 logo_url: /favicon.svg
 
 # Site-wide uploads (logo, author photos). Story images are stored inside each story's folder.
@@ -339,7 +339,14 @@ collections:
             default: false
             hint: चालू करने पर साइट से टेक्स्ट और फोटो कॉपी नहीं होंगे, और राइट-क्लिक बंद रहेगा। पूरी तरह रोकना मुमकिन नहीं — स्क्रीनशॉट फिर भी लिए जा सकते हैं।
           - { label: ब्रेकिंग टिकर दिखाएं (Show breaking ticker), name: show_ticker, widget: boolean, default: true }
-          - { label: टिकर लेबल (Ticker label), name: ticker_label, widget: string, default: ब्रेकिंग }
+          - { label: टिकर लेबल (Ticker label), name: ticker_label, widget: string, default: ब्रेकिंग, hint: 'पट्टी के बाईं ओर का छोटा शब्द, जैसे ब्रेकिंग या ताज़ा। पूरी लाइन यहाँ न लिखें — उसके लिए नीचे वाला बॉक्स है।' }
+          - label: टिकर में चलने वाली अपनी लाइनें
+            name: ticker_text
+            widget: list
+            required: false
+            max: 5
+            field: { label: लाइन, name: line, widget: string }
+            hint: 'जैसे कोई नारा या सूचना — ये खबरों के साथ पट्टी में चलेंगी (5 तक)। जो खबर "ब्रेकिंग" पर टिक हो वो चलती है; कोई टिक न हो तो सबसे नई खबरें चलती हैं।'
           - label: ब्रेकिंग पट्टी का रंग (Breaking strip colour)
             name: ticker_color
             widget: color
@@ -347,6 +354,16 @@ collections:
             hint: खाली छोड़ेंगे तो पट्टी ब्रांड रंग में रहेगी। लाल (#d21f26) भरने पर पूरी पट्टी लाल और उस पर खबरें सफ़ेद दिखेंगी।
           - { label: WhatsApp चैनल लिंक, name: whatsapp_channel, widget: string, required: false }
           - { label: Telegram लिंक, name: telegram_channel, widget: string, required: false }
+          - label: टीम से जुड़ें (Join our team)
+            name: join_team
+            widget: object
+            collapsed: true
+            hint: 'रिपोर्टर/संवाददाता के आवेदन का फॉर्म। Google Forms में फॉर्म बनाकर उसका लिंक यहाँ डालें — फोटो, आधार, मार्कशीट आपकी अपनी Google Drive में जमा होंगे। लिंक भरते ही साइट पर "हमारी टीम से जुड़ें" पेज, बटन और मेनू लिंक दिखने लगेंगे।'
+            fields:
+              - { label: दिखाएं, name: show, widget: boolean, default: true }
+              - { label: Google Form का लिंक, name: form_url, widget: string, required: false, hint: 'Google Form → Send → लिंक वाला टैब → लिंक कॉपी करें (docs.google.com/forms/... वाला पूरा लिंक बेहतर है, उससे फॉर्म साइट के अंदर ही खुलेगा)।' }
+              - { label: पेज का शीर्षक, name: title, widget: string, required: false, hint: 'खाली छोड़ेंगे तो "हमारी टीम से जुड़ें" दिखेगा।' }
+              - { label: पेज की लाइन, name: text, widget: string, required: false }
           - { label: पुरानी खबरें अपने-आप हटाएं — कितने दिन बाद (Auto-delete old stories after N days), name: auto_delete_days, widget: number, value_type: int, min: 0, required: false, hint: 'इतने दिन से पुरानी खबरें और वेब स्टोरीज़ हर रात अपने-आप हट जाएंगी (नई 20 खबरें हमेशा रहेंगी)। 0 = कभी न हटाएं।' }
           - label: ऐप लिंक (App links)
             name: app

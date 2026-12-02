@@ -2,8 +2,25 @@
 import { getArticles, articleUrl, settings } from '../lib/content';
 import { t } from '../lib/i18n';
 
-// Stories marked "Breaking news" in the admin panel scroll here.
-const items = settings.show_ticker ? (await getArticles()).filter((a) => a.data.breaking).slice(0, 8) : [];
+// Stories marked "Breaking news" in the admin panel scroll here. When none is marked, the newest stories
+// scroll instead, so the strip never disappears just because nobody ticked "Breaking". Lines typed in
+// Settings → "टिकर में चलने वाली अपनी लाइनें" (a slogan, an announcement) scroll along with them.
+const s = settings as { show_ticker?: boolean; ticker_label?: string; ticker_text?: unknown };
+const all = s.show_ticker ? await getArticles() : [];
+const breaking = all.filter((a) => a.data.breaking);
+const stories = (breaking.length ? breaking : all).slice(0, 8);
+const lines = (Array.isArray(s.ticker_text) ? s.ticker_text : [])
+  .map((l) => String(typeof l === 'object' && l ? Object.values(l)[0] ?? '' : l ?? '').trim())
+  .filter(Boolean)
+  .slice(0, 5);
+const items: { text: string; href?: string }[] = s.show_ticker
+  ? [...stories.map((a) => ({ text: a.data.title, href: articleUrl(a) })), ...lines.map((text) => ({ text }))]
+  : [];
+// The admin's default label is "ब्रेकिंग"; on a strip of ordinary latest stories that would be misleading,
+// so it then reads "ताज़ा". A label the admin wrote themself is always kept.
+const defaultLabels = ['ब्रेकिंग', 'breaking', 'Breaking', ''];
+const custom = s.ticker_label && !defaultLabels.includes(s.ticker_label.trim()) ? s.ticker_label : '';
+const label = custom || (breaking.length ? t('breaking') : t('latest'));
 // Repeat short lists so the loop never shows a gap.
 const row = items.length ? Array.from({ length: Math.ceil(4 / items.length) }, () => items).flat() : [];
 const duration = Math.max(28, row.length * 9);
@@ -15,17 +32,21 @@ const duration = Math.max(28, row.length * 9);
       <div class="container ticker__inner">
         <span class="ticker__label">
           <span class="live-dot" />
-          {settings.ticker_label || t('breaking')}
+          <span class="ticker__label-text">{label}</span>
         </span>
         <div class="ticker__viewport">
           <div class="ticker__track" style={`--dur:${duration}s`}>
             {[0, 1].map((copy) => (
               <ul class="ticker__list" aria-hidden={copy === 1 ? 'true' : undefined}>
-                {row.map((a, i) => (
+                {row.map((item, i) => (
                   <li>
-                    <a class="ticker__item" href={articleUrl(a)} tabindex={copy === 1 || i >= items.length ? -1 : undefined}>
-                      {a.data.title}
-                    </a>
+                    {item.href ? (
+                      <a class="ticker__item" href={item.href} tabindex={copy === 1 || i >= items.length ? -1 : undefined}>
+                        {item.text}
+                      </a>
+                    ) : (
+                      <span class="ticker__item ticker__item--text">{item.text}</span>
+                    )}
                   </li>
                 ))}
               </ul>

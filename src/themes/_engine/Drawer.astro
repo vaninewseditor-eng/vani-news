@@ -6,10 +6,12 @@ import Logo from './Logo.astro';
 import { categoryUrl, getChildCategories, getTopCategories, settings } from '../../lib/content';
 import { t } from '../../lib/i18n';
 import { url } from '../../lib/url';
+import { joinTeam } from '../../lib/join';
 
 // Slide-out menu for phones. A native <dialog> handles focus, the Escape key and the backdrop.
 const sections = await Promise.all((await getTopCategories()).map(async (c) => ({ ...c, kids: await getChildCategories(c.id) })));
 const pages = await getCollection('pages');
+const join = joinTeam();
 const whatsapp = (settings as { whatsapp_channel?: string }).whatsapp_channel;
 const telegram = (settings as { telegram_channel?: string }).telegram_channel;
 ---
@@ -53,6 +55,7 @@ const telegram = (settings as { telegram_channel?: string }).telegram_channel;
         }
         <li><a href={url('videos/')}>{t('videos')}</a></li>
         <li><a href={url('web-stories/')}>{t('webStories')}</a></li>
+        {join && <li><a href={url('join-our-team/')}>{join.title || t('joinTeam')}</a></li>}
       </ul>
     </nav>
 
