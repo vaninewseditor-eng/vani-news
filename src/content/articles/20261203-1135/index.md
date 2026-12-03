@@ -4,7 +4,7 @@ excerpt: गुरुवार, 3 दिसंबर 2026 — पढ़ें �
 category: rashifal
 author: kapil-bhatt
 date: 2026-12-03T06:05:00Z
-cover: ''
+cover: Vibrant Hindi Horoscope News Thumbnail.webp
 cover_alt: ''
 cover_caption: ''
 photos: []
