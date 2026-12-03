@@ -32,7 +32,7 @@
   "site_url": "https://vani-news.vaninewseditor.workers.dev",
   "locale": "hi-IN",
   "timezone": "Asia/Kolkata",
-  "protect_content": false,
+  "protect_content": true,
   "show_ticker": true,
   "ticker_label": "ब्रेकिंग :",
   "ticker_text": [],
