@@ -5,7 +5,7 @@
   "tagline": "आम आदमी की आवाज",
   "description": "VANI NEWS — पिथौरागढ़, उत्तराखंड और देश-दुनिया की ताज़ा खबरें। आम आदमी की आवाज।",
   "logo": "/uploads/logo.png",
-  "brand_color": "#d30c14",
+  "brand_color": "#ffffff",
   "social": {
     "facebook": "https://www.facebook.com/kapilbhattji",
     "instagram": "",
@@ -34,9 +34,9 @@
   "timezone": "Asia/Kolkata",
   "protect_content": false,
   "show_ticker": true,
-  "ticker_label": "मेहनत इतनी खामोशी से करो कि सफलता शोर मचा दे।",
+  "ticker_label": "ब्रेकिंग :",
   "ticker_text": [],
-  "ticker_color": "#000000",
+  "ticker_color": "#d10a0a",
   "whatsapp_channel": "https://chat.whatsapp.com/Gz1JgXIpst7KDSbHyOT1P0",
   "telegram_channel": "",
   "join_team": {
