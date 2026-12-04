@@ -1,0 +1,38 @@
+name: VANI News Auto Draft (TEST)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: vani-auto-news-test
+  cancel-in-progress: false
+
+jobs:
+  create-drafts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Generate unpublished news drafts
+        env:
+          OPENAI_API_KEY: \${{ secrets.OPENAI_API_KEY }}
+          OPENAI_MODEL: \${{ vars.OPENAI_MODEL }}
+          RSS_FEED_URLS: \${{ vars.RSS_FEED_URLS }}
+        run: node scripts/auto-news-drafts.mjs
+      - name: Commit drafts only
+        run: |
+          if [ -z "$(git status --porcelain src/content/articles src/data/auto-news-seen.json)" ]; then
+            echo "No new drafts."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/content/articles src/data/auto-news-seen.json
+          git commit -m "Create AI-generated unpublished news drafts"
+          git push
