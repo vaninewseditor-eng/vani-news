@@ -9,6 +9,16 @@
       "image": "/uploads/ADD.webp",
       "link": "",
       "code": ""
+    },
+    {
+      "name": "HEADER",
+      "active": true,
+      "placement": "top",
+      "order": null,
+      "slide": false,
+      "image": "/uploads/सीधी बात_ चुनावी विशेष कार्यक्रम.webp",
+      "link": "",
+      "code": ""
     }
   ]
 }
