@@ -1,0 +1,313 @@
+---
+// The site's audio player: a bar fixed to the bottom of the screen (like a music app) that plays any
+// story audio started from a "सुनें" button — on the story page, on story cards, in the VANI VOICE-style
+// audio sections — and keeps playing while the reader moves around the page. One per page, in each Layout.
+//
+// A button opts in with data-audio-play and data-src (plus data-title, data-href, data-cover, data-color).
+// Every button with the same data-src shows the same playing/paused state.
+import { t } from '../lib/i18n';
+---
+
+<div class="aud-dock" data-audio-dock hidden data-pagefind-ignore>
+  <div class="aud-dock__inner">
+    <img class="aud-dock__cover" alt="" width="48" height="48" hidden />
+    <button type="button" class="aud-dock__play" data-dock-toggle aria-label={t('listenNews')}>
+      <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg>
+      <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"></path></svg>
+    </button>
+    <div class="aud-dock__main">
+      <a class="aud-dock__title" data-dock-title href="#"></a>
+      <div class="aud-dock__bar">
+        <span class="aud-dock__time" data-dock-now>0:00</span>
+        <input type="range" class="aud-dock__seek" data-dock-seek min="0" max="1000" value="0" step="1" aria-label={t('audioSeek')} />
+        <span class="aud-dock__time" data-dock-total>0:00</span>
+      </div>
+      <p class="aud-dock__error" data-dock-error hidden>{t('audioFailed')}</p>
+    </div>
+    <button type="button" class="aud-dock__close" data-dock-close aria-label={t('close')}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+    </button>
+  </div>
+</div>
+
+<script>
+  const dock = document.querySelector<HTMLElement>('[data-audio-dock]');
+  if (dock) {
+    const audio = new Audio();
+    audio.preload = 'metadata';
+    const $ = <T extends Element>(sel: string) => dock.querySelector<T>(sel)!;
+    const toggle = $<HTMLButtonElement>('[data-dock-toggle]');
+    const title = $<HTMLAnchorElement>('[data-dock-title]');
+    const cover = $<HTMLImageElement>('.aud-dock__cover');
+    const seek = $<HTMLInputElement>('[data-dock-seek]');
+    const now = $<HTMLElement>('[data-dock-now]');
+    const total = $<HTMLElement>('[data-dock-total]');
+    const error = $<HTMLElement>('[data-dock-error]');
+    let current = '';
+    let seeking = false;
+
+    const clock = (s: number) => {
+      if (!Number.isFinite(s) || s < 0) return '0:00';
+      const m = Math.floor(s / 60);
+      return `${m}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+    };
+
+    // Every "सुनें" button for the playing file shows ❚❚ and "रोकें"; the rest ▶ and "सुनें".
+    function sync() {
+      const playing = !!current && !audio.paused;
+      dock!.classList.toggle('is-playing', playing);
+      document.querySelectorAll<HTMLElement>('[data-audio-play]').forEach((b) => {
+        const on = b.dataset.src === current && playing;
+        b.classList.toggle('is-playing', on);
+        b.setAttribute('aria-pressed', String(on));
+        const label = b.querySelector<HTMLElement>('[data-audio-label]');
+        if (label) label.textContent = on ? (b.dataset.pauseLabel ?? '') : (b.dataset.playLabel ?? '');
+      });
+    }
+
+    function start(b: HTMLElement) {
+      current = b.dataset.src ?? '';
+      error.hidden = true;
+      audio.src = current;
+      title.textContent = b.dataset.title ?? '';
+      title.href = b.dataset.href ?? '#';
+      if (b.dataset.cover) {
+        cover.src = b.dataset.cover;
+        cover.hidden = false;
+      } else cover.hidden = true;
+      if (b.dataset.color) dock!.style.setProperty('--aud', b.dataset.color);
+      else dock!.style.removeProperty('--aud');
+      seek.value = '0';
+      now.textContent = '0:00';
+      total.textContent = b.dataset.duration ?? '0:00';
+      dock!.hidden = false;
+      document.documentElement.classList.add('has-audio-dock');
+      audio.play().catch(() => sync());
+    }
+
+    document.addEventListener('click', (e) => {
+      const b = (e.target as Element | null)?.closest<HTMLElement>('[data-audio-play]');
+      if (!b?.dataset.src) return;
+      e.preventDefault();
+      if (b.dataset.src === current) audio.paused ? audio.play().catch(() => {}) : audio.pause();
+      else start(b);
+    });
+    toggle.addEventListener('click', () => (audio.paused ? audio.play().catch(() => {}) : audio.pause()));
+    $<HTMLButtonElement>('[data-dock-close]').addEventListener('click', () => {
+      audio.pause();
+      audio.removeAttribute('src');
+      audio.load();
+      current = '';
+      dock!.hidden = true;
+      document.documentElement.classList.remove('has-audio-dock');
+      sync();
+    });
+
+    seek.addEventListener('input', () => {
+      seeking = true;
+      if (Number.isFinite(audio.duration)) now.textContent = clock((Number(seek.value) / 1000) * audio.duration);
+    });
+    seek.addEventListener('change', () => {
+      if (Number.isFinite(audio.duration)) audio.currentTime = (Number(seek.value) / 1000) * audio.duration;
+      seeking = false;
+    });
+    audio.addEventListener('loadedmetadata', () => (total.textContent = clock(audio.duration)));
+    audio.addEventListener('timeupdate', () => {
+      if (seeking || !Number.isFinite(audio.duration)) return;
+      seek.value = String(Math.round((audio.currentTime / audio.duration) * 1000));
+      seek.style.setProperty('--done', `${(audio.currentTime / audio.duration) * 100}%`);
+      now.textContent = clock(audio.currentTime);
+    });
+    audio.addEventListener('error', () => {
+      if (!current) return;
+      error.hidden = false;
+      sync();
+    });
+    for (const ev of ['play', 'pause', 'ended']) audio.addEventListener(ev, sync);
+  }
+</script>
+
+<style is:global>
+  .aud-dock {
+    --aud: var(--accent, #f97316);
+    position: fixed;
+    z-index: 80;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: #121214;
+    color: #f4f4f5;
+    border-top: 3px solid var(--aud);
+    box-shadow: 0 -8px 24px rgb(0 0 0 / 0.25);
+    font-family: var(--font-ui, system-ui, sans-serif);
+  }
+  .aud-dock[hidden] {
+    display: none;
+  }
+  @media (max-width: 900px) {
+    /* Above the phone tab bar of the engine themes. */
+    .aud-dock {
+      bottom: calc(var(--tabbar-h, 0px) + env(safe-area-inset-bottom));
+    }
+  }
+  .has-audio-dock body {
+    padding-bottom: 84px;
+  }
+  @media (max-width: 900px) {
+    .has-audio-dock body.sm {
+      padding-bottom: calc(var(--tabbar-h, 0px) + env(safe-area-inset-bottom) + 84px);
+    }
+  }
+  .aud-dock__inner {
+    max-width: var(--container, 1240px);
+    margin: 0 auto;
+    padding: 10px clamp(12px, 3vw, 24px);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .aud-dock__cover {
+    flex: none;
+    width: 48px;
+    height: 48px;
+    border-radius: 6px;
+    object-fit: cover;
+    border: 2px solid var(--aud);
+  }
+  .aud-dock__play {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--aud);
+    color: #fff;
+    cursor: pointer;
+  }
+  .aud-dock__play svg {
+    width: 22px;
+    height: 22px;
+    fill: currentColor;
+  }
+  .aud-dock .i-pause,
+  .aud-dock.is-playing .i-play {
+    display: none;
+  }
+  .aud-dock.is-playing .i-pause {
+    display: block;
+  }
+  .aud-dock__main {
+    flex: 1;
+    min-width: 0;
+  }
+  .aud-dock__title {
+    display: block;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: #fff;
+    font-weight: 700;
+    font-size: 0.98rem;
+    text-decoration: none;
+  }
+  .aud-dock__bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 4px;
+  }
+  .aud-dock__time {
+    flex: none;
+    min-width: 2.6em;
+    font-size: 0.78rem;
+    color: #a1a1aa;
+    font-variant-numeric: tabular-nums;
+  }
+  .aud-dock__seek {
+    --done: 0%;
+    flex: 1;
+    min-width: 0;
+    height: 4px;
+    margin: 0;
+    appearance: none;
+    border-radius: 4px;
+    background: linear-gradient(to right, var(--aud) var(--done), #3f3f46 var(--done));
+    cursor: pointer;
+  }
+  .aud-dock__seek::-webkit-slider-thumb {
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--aud);
+  }
+  .aud-dock__seek::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--aud);
+  }
+  .aud-dock__error {
+    margin: 4px 0 0;
+    font-size: 0.8rem;
+    color: #fca5a5;
+  }
+  .aud-dock__close {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: #a1a1aa;
+    cursor: pointer;
+  }
+  .aud-dock__close svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+  @media (max-width: 520px) {
+    .aud-dock__cover {
+      display: none;
+    }
+    .aud-dock__inner {
+      gap: 10px;
+    }
+  }
+
+  /* "▶ सुनें" buttons (story page and story cards). The colour follows the story's section. */
+  .aud-btn {
+    --aud: var(--cat, var(--accent, #f97316));
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border: 0;
+    border-radius: 6px;
+    background: var(--aud);
+    color: #fff;
+    font: 700 0.95rem/1 var(--font-ui, system-ui, sans-serif);
+    cursor: pointer;
+  }
+  .aud-btn svg {
+    width: 1em;
+    height: 1em;
+    fill: currentColor;
+  }
+  .aud-btn .i-pause,
+  .aud-btn.is-playing .i-play {
+    display: none;
+  }
+  .aud-btn.is-playing .i-pause {
+    display: inline;
+  }
+</style>

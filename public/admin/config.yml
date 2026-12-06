@@ -118,11 +118,18 @@ collections:
         widget: string
         required: false
         hint: Facebook वीडियो या रील का लिंक। YouTube खाली हो तो यही खबर के सबसे ऊपर चलेगा, और खबर वीडियो सेक्शन में भी दिखेगी।
-      - label: खबर का ऑडियो (Google Drive लिंक)
+      - label: ऑडियो फाइल (MP3 अपलोड करें)
+        name: audio_file
+        widget: file
+        required: false
+        media_folder: /public/uploads/audio
+        public_folder: /uploads/audio
+        hint: 'सबसे अच्छा तरीका: MP3 फाइल यहीं अपलोड करें (20 MB तक)। खबर पर और कार्ड पर "▶ सुनें" बटन आएगा, और नीचे म्यूज़िक प्लेयर जैसी पट्टी में ऑडियो चलेगा।'
+      - label: या ऑडियो का लिंक (Google Drive)
         name: audio
         widget: string
         required: false
-        hint: 'Google Drive में ऑडियो (mp3/m4a) अपलोड करें → Share → General access: "Anyone with the link" → Copy link → यहाँ पेस्ट करें। खबर में "खबर सुनें" बटन दिखेगा।'
+        hint: 'अपलोड न कर सकें तो Drive लिंक डालें (Share → Anyone with the link)। ध्यान दें: Google Drive का ऑडियो सिर्फ़ Drive के अपने प्लेयर में चलता है — साइट के नारंगी प्लेयर में नहीं।'
       - { label: टैग (Tags), name: tags, widget: list, required: false }
       - label: फीचर्ड (Featured)
         name: featured
@@ -354,6 +361,14 @@ collections:
             hint: खाली छोड़ेंगे तो पट्टी ब्रांड रंग में रहेगी। लाल (#d21f26) भरने पर पूरी पट्टी लाल और उस पर खबरें सफ़ेद दिखेंगी।
           - { label: WhatsApp चैनल लिंक, name: whatsapp_channel, widget: string, required: false }
           - { label: Telegram लिंक, name: telegram_channel, widget: string, required: false }
+          - label: विज़िटर काउंटर (Visitor counter)
+            name: visitor_counter
+            widget: object
+            collapsed: true
+            hint: 'वेबसाइट के सबसे नीचे "कुल विज़िटर" की गिनती। हर पाठक दिन में एक बार गिना जाता है।'
+            fields:
+              - { label: दिखाएं, name: show, widget: boolean, default: false }
+              - { label: शुरुआती संख्या, name: start, widget: number, value_type: int, min: 0, default: 0, required: false, hint: 'यह संख्या गिनती में जोड़ दी जाती है — जैसे पुरानी वेबसाइट के विज़िटर।' }
           - label: टीम से जुड़ें (Join our team)
             name: join_team
             widget: object

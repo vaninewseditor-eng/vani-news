@@ -1226,11 +1226,17 @@ figcaption {
   -webkit-user-select: text;
   user-select: text;
 }
-[data-protect] :is(img, picture, figure) {
+[data-protect] :is(img, picture) {
   -webkit-user-drag: none;
   pointer-events: none;
 }
-[data-protect] :is(a, button) :is(img, picture) {
+[data-protect] figure {
+  -webkit-user-drag: none;
+}
+/* Pictures inside links and buttons stay tappable; so does everything a reader plays. Making the whole
+   <figure> unclickable (as this once did) froze lead videos: Facebook and YouTube players sit in one. */
+[data-protect] :is(a, button) :is(img, picture),
+[data-protect] :is(iframe, video, audio, button) {
   pointer-events: auto;
 }
 

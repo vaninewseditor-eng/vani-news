@@ -1,0 +1,99 @@
+---
+// "कुल विज़िटर" — total visitors, at the very bottom of every page. Settings → "विज़िटर काउंटर" turns it on.
+//
+// A static site keeps no database, so the count lives in Abacus (abacus.jasoncameron.dev), a free
+// counting service with no sign-up and no cookies: the page only asks it to add one, or to say the total.
+// Each browser is counted once a day (remembered in localStorage), so refreshing does not inflate the
+// number. "start" is added to what Abacus returns, e.g. to carry over the count from an older website.
+// It is a simple public counter, not analytics: anyone could raise it on purpose, and it resets if the
+// counter name (from the site address) changes — set start to the old total then.
+import { settings } from '../lib/content';
+import { t } from '../lib/i18n';
+
+const vc = (settings as { visitor_counter?: { show?: boolean; start?: number | string; id?: string } }).visitor_counter;
+const show = !!vc?.show;
+let host = '';
+try {
+  host = new URL(settings.site_url ?? '').hostname;
+} catch {
+  /* no site address yet */
+}
+const id = (vc?.id || host || settings.site_title || 'site')
+  .toLowerCase()
+  .replace(/[^a-z0-9]+/g, '-')
+  .replace(/^-+|-+$/g, '')
+  .slice(0, 60);
+const start = Math.max(0, Math.floor(Number(vc?.start) || 0));
+---
+
+{
+  show && (
+    <div class="visitors" data-visitors data-ns={`ananta-${id}`} data-start={start} data-locale={settings.locale || 'hi-IN'} hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 5c-5 0-9 4.5-10 7 1 2.5 5 7 10 7s9-4.5 10-7c-1-2.5-5-7-10-7zm0 11a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm0-6a2 2 0 1 0 0 4 2 2 0 0 0 0-4z" />
+      </svg>
+      <span>{t('visitors')}:</span>
+      <b data-visitors-count>…</b>
+    </div>
+  )
+}
+
+<script>
+  const box = document.querySelector<HTMLElement>('[data-visitors]');
+  if (box) {
+    const { ns = '', start = '0', locale = 'hi-IN' } = box.dataset;
+    const day = new Date().toISOString().slice(0, 10);
+    let seen = '';
+    try {
+      seen = localStorage.getItem('visitor-day') ?? '';
+    } catch {
+      /* storage blocked: count this visit, read-only is not possible to remember */
+    }
+    const action = seen === day ? 'get' : 'hit';
+    const isLocal = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+    // A local preview only reads, so testing never adds visits.
+    fetch(`https://abacus.jasoncameron.dev/${isLocal ? 'get' : action}/${encodeURIComponent(ns)}/visits`)
+      .then((r) => (r.ok ? r.json() : r.status === 404 ? { value: 0 } : Promise.reject()))
+      .then((d: { value?: number }) => {
+        const total = Number(start) + (Number(d.value) || 0);
+        box.querySelector('[data-visitors-count]')!.textContent = new Intl.NumberFormat(locale).format(total);
+        box.hidden = false;
+        if (action === 'hit' && !isLocal) {
+          try {
+            localStorage.setItem('visitor-day', day);
+          } catch {
+            /* ignore */
+          }
+        }
+      })
+      .catch(() => box.remove());
+  }
+</script>
+
+<style>
+  .visitors {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 12px 16px;
+    background: #0e0f11;
+    border-top: 1px solid rgb(255 255 255 / 0.08);
+    color: #d4d4d8;
+    font: 500 14px/1.4 var(--font-ui, system-ui, sans-serif);
+  }
+  .visitors[hidden] {
+    display: none;
+  }
+  .visitors svg {
+    width: 18px;
+    height: 18px;
+    fill: var(--accent, #f97316);
+  }
+  .visitors b {
+    color: #fff;
+    font-size: 1.05rem;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+  }
+</style>

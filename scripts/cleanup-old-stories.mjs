@@ -52,3 +52,20 @@ for (const [dir, keepAtLeast] of [
   }
 }
 console.log(deleted ? `${deleted} old stor${deleted === 1 ? 'y' : 'ies'} older than ${days} days.` : `Nothing older than ${days} days.`);
+
+// Uploaded story audio (admin → "ऑडियो फाइल") lives in public/uploads/audio/, outside the story folders,
+// so it is not removed with them. Delete every audio file that no remaining story mentions any more.
+const audioDir = join(ROOT, 'public/uploads/audio');
+if (existsSync(audioDir)) {
+  const texts = stories('src/content/articles').map((s) => readFileSync(join(s.folder, 'index.md'), 'utf8'));
+  let freed = 0;
+  for (const file of readdirSync(audioDir)) {
+    if (file.startsWith('.')) continue;
+    const used = texts.some((text) => text.includes(`/uploads/audio/${file}`) || text.includes(`/uploads/audio/${encodeURI(file)}`));
+    if (used) continue;
+    console.log(`${dryRun ? 'Would delete' : 'Deleted'} unused audio: public/uploads/audio/${file}`);
+    if (!dryRun) rmSync(join(audioDir, file), { force: true });
+    freed++;
+  }
+  if (freed) console.log(`${freed} audio file${freed === 1 ? '' : 's'} no longer used by any story.`);
+}

@@ -1,6 +1,8 @@
 ---
 import AdSlot from '../../components/AdSlot.astro';
 import AgencyCredit from '../../components/AgencyCredit.astro';
+import AudioDock from '../../components/AudioDock.astro';
+import VisitorCounter from '../../components/VisitorCounter.astro';
 import DemoBar from '../../components/DemoBar.astro';
 import Head from '../../components/Head.astro';
 import InstallApp from '../../components/InstallApp.astro';
@@ -79,11 +81,13 @@ const tickerStyle = tickerVars((settings as { ticker_color?: string }).ticker_co
     </main>
     <AdSlot place="bottom" class="container" />
     <Footer />
+    <VisitorCounter />
     <AgencyCredit />
     <TabBar active={activeNav} />
     <Drawer />
     <InstallApp />
     <SubscribePopup />
+    <AudioDock />
     <script>
       import '../../scripts/site.ts';
     </script>

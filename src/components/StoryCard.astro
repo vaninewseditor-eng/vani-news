@@ -1,5 +1,6 @@
 ---
 import CoverImage from './CoverImage.astro';
+import AudioButton from './AudioButton.astro';
 import {
   articleUrl,
   categoryUrl,
@@ -100,5 +101,6 @@ const cover: ResolvedImage | undefined =
         </p>
       )
     }
+    {variant !== 'mini' && variant !== 'text' && <AudioButton article={article} />}
   </div>
 </article>

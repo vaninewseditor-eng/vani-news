@@ -34,6 +34,8 @@ const articles = defineCollection({
     facebook: optionalText,
     // "Listen to the story": a Google Drive share link (or a direct .mp3 link). Played only when the reader taps.
     audio: optionalText,
+    // An MP3 uploaded in the admin (public/uploads/audio/…): plays in the site's own player.
+    audio_file: optionalText,
     tags: z
       .array(z.string())
       .nullish()

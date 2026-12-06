@@ -1,0 +1,73 @@
+---
+// "▶ सुनें" button for a story with playable audio (see src/lib/audio.ts). Clicking it plays the audio
+// in the bottom player bar (AudioDock.astro); clicking again pauses. Renders nothing for stories without
+// playable audio — Drive-only audio is shown on the story page in Drive's own player instead.
+import { getImage } from 'astro:assets';
+import { articleUrl, coverOf, getCategory, type Article } from '../lib/content';
+import { audioOf } from '../lib/audio';
+import { t } from '../lib/i18n';
+
+interface Props {
+  article: Article;
+  /** big: the story page's player card · card: a full-width button under a story card */
+  variant?: 'big' | 'card';
+  class?: string;
+}
+
+const { article, variant = 'card', class: className } = Astro.props;
+const data = article.data as typeof article.data & { audio?: string | null; audio_file?: string | null };
+const audio = audioOf(data);
+const play = audio?.play;
+let cover = '';
+if (play) {
+  const image = coverOf(article);
+  if (image?.kind === 'local') cover = (await getImage({ src: image.src, width: 96, height: 96, fit: 'cover', format: 'webp' })).src;
+  else if (image?.kind === 'url') cover = image.src;
+}
+const color = play ? (await getCategory(data.category)).color : '';
+const playLabel = variant === 'big' ? t('listenNews') : t('listen');
+const pauseLabel = t('pauseAudio');
+---
+
+{
+  play && (
+    <button
+      type="button"
+      class:list={['aud-btn', `aud-btn--${variant}`, className]}
+      data-audio-play
+      data-src={play}
+      data-title={data.title}
+      data-href={articleUrl(article)}
+      data-cover={cover || undefined}
+      data-color={color || undefined}
+      data-play-label={playLabel}
+      data-pause-label={pauseLabel}
+      aria-pressed="false"
+      data-pagefind-ignore
+    >
+      <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M8 5v14l11-7z" />
+      </svg>
+      <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M7 5h4v14H7zM13 5h4v14h-4z" />
+      </svg>
+      <span data-audio-label>{playLabel}</span>
+    </button>
+  )
+}
+
+<style>
+  .aud-btn--card {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    min-height: 42px;
+    margin-top: 0.75rem;
+  }
+  .aud-btn--big {
+    min-height: 52px;
+    padding: 0 1.6rem 0 1.3rem;
+    border-radius: 999px;
+    font-size: 1.05rem;
+  }
+</style>
