@@ -6,9 +6,12 @@
 //    Drive by any website (Drive answers "403 Forbidden", checked 2026-12-06), so the build copies the file
 //    onto the site (scripts/fetch-drive-audio.mjs → public/uploads/audio/drive-<id>.mp3) and the site's
 //    player plays that copy. Only when the copy is missing does Drive's own embedded player appear.
-import { existsSync } from 'node:fs';
-import { join } from 'node:path';
 import { asset } from './url';
+
+// Drive files the build copied onto the site (written by scripts/fetch-drive-audio.mjs). Read as part of the
+// code, not from the disk, so it also works where pages are rendered without a file system. Missing → none.
+const copiedLists = import.meta.glob<string[]>('../data/drive-audio.json', { eager: true, import: 'default' });
+const copied = new Set(Object.values(copiedLists).flat());
 
 export type StoryAudio = { play?: string; drive?: { preview: string; open: string } };
 
@@ -32,7 +35,7 @@ export function audioOf(data: { audio?: string | null; audio_file?: string | nul
   if (id) {
     const drive = { preview: `https://drive.google.com/file/d/${id}/preview`, open: `https://drive.google.com/file/d/${id}/view` };
     // Copied onto the site by the build: play it in the site's own player.
-    if (existsSync(join(process.cwd(), 'public/uploads/audio', `drive-${id}.mp3`))) return { play: asset(`/uploads/audio/drive-${id}.mp3`), drive };
+    if (copied.has(id)) return { play: asset(`/uploads/audio/drive-${id}.mp3`), drive };
     return { drive };
   }
   return { play: link };

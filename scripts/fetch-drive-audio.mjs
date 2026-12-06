@@ -7,6 +7,8 @@
 // to Drive's own player when it doesn't (file not shared as "Anyone with the link", too big, Drive down).
 //
 // The copies are build output only (.gitignore'd), never committed: each build fetches them again.
+// The list of copied ids goes to src/data/drive-audio.json, which audio.ts imports: the pages may be
+// rendered where the disk cannot be checked (Cloudflare's builds), so the page never looks for the file.
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -16,6 +18,8 @@ const ARTICLES = join(ROOT, 'src/content/articles');
 const OUT = join(ROOT, 'public/uploads/audio');
 // Cloudflare serves files up to 25 MiB; stay under it.
 const MAX = 24 * 1024 * 1024;
+const LIST = join(ROOT, 'src/data/drive-audio.json');
+const copied = [];
 
 const ids = new Set();
 if (existsSync(ARTICLES)) {
@@ -30,13 +34,17 @@ if (existsSync(ARTICLES)) {
   }
 }
 
-if (!ids.size) process.exit(0);
+if (!ids.size) {
+  writeFileSync(LIST, '[]\n');
+  process.exit(0);
+}
 mkdirSync(OUT, { recursive: true });
 let ok = 0;
 for (const id of ids) {
   const target = join(OUT, `drive-${id}.mp3`);
   if (existsSync(target) && statSync(target).size > 0) {
     ok++;
+    copied.push(id);
     continue;
   }
   try {
@@ -61,8 +69,10 @@ for (const id of ids) {
     }
     writeFileSync(target, bytes);
     ok++;
+    copied.push(id);
   } catch (error) {
     console.log(`  Drive audio ${id}: download failed (${error?.message ?? error}) — Drive's own player will be used.`);
   }
 }
+writeFileSync(LIST, JSON.stringify(copied) + '\n');
 console.log(`Drive audio: ${ok} of ${ids.size} copied onto the site.`);
