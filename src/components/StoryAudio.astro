@@ -36,7 +36,7 @@ const color = audio ? (await getCategory(data.category)).color : '';
   )
 }
 {
-  audio?.drive && (
+  !audio?.play && audio?.drive && (
     <div class="aud-drive" style={`--cat:${color}`} data-drive-audio data-preview={audio.drive.preview} data-pagefind-ignore>
       <button type="button" class="aud-btn aud-btn--big" data-drive-open>
         <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true">

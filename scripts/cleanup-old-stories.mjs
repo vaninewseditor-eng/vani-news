@@ -60,7 +60,7 @@ if (existsSync(audioDir)) {
   const texts = stories('src/content/articles').map((s) => readFileSync(join(s.folder, 'index.md'), 'utf8'));
   let freed = 0;
   for (const file of readdirSync(audioDir)) {
-    if (file.startsWith('.')) continue;
+    if (file.startsWith('.') || file.startsWith('drive-')) continue;
     const used = texts.some((text) => text.includes(`/uploads/audio/${file}`) || text.includes(`/uploads/audio/${encodeURI(file)}`));
     if (used) continue;
     console.log(`${dryRun ? 'Would delete' : 'Deleted'} unused audio: public/uploads/audio/${file}`);

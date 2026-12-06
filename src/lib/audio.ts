@@ -2,9 +2,12 @@
 //
 // 1. audio_file — an MP3 uploaded in the admin (saved in public/uploads/audio/). Served by the site itself,
 //    so it plays in the site's own player (AudioDock): story page, story cards, the bottom bar.
-// 2. audio — a link. A direct .mp3/.m4a link plays the same way. A Google Drive link cannot: Drive answers
-//    any player on another website with "403 Forbidden" (checked 2026-12-06), whatever address is used.
-//    Drive links are therefore shown in Drive's own embedded player only.
+// 2. audio — a link. A direct .mp3/.m4a link plays the same way. A Google Drive link cannot be played from
+//    Drive by any website (Drive answers "403 Forbidden", checked 2026-12-06), so the build copies the file
+//    onto the site (scripts/fetch-drive-audio.mjs → public/uploads/audio/drive-<id>.mp3) and the site's
+//    player plays that copy. Only when the copy is missing does Drive's own embedded player appear.
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { asset } from './url';
 
 export type StoryAudio = { play?: string; drive?: { preview: string; open: string } };
@@ -26,6 +29,11 @@ export function audioOf(data: { audio?: string | null; audio_file?: string | nul
   const link = (data.audio ?? '').trim();
   if (!/^https?:\/\//i.test(link)) return undefined;
   const id = driveId(link);
-  if (id) return { drive: { preview: `https://drive.google.com/file/d/${id}/preview`, open: `https://drive.google.com/file/d/${id}/view` } };
+  if (id) {
+    const drive = { preview: `https://drive.google.com/file/d/${id}/preview`, open: `https://drive.google.com/file/d/${id}/view` };
+    // Copied onto the site by the build: play it in the site's own player.
+    if (existsSync(join(process.cwd(), 'public/uploads/audio', `drive-${id}.mp3`))) return { play: asset(`/uploads/audio/drive-${id}.mp3`), drive };
+    return { drive };
+  }
   return { play: link };
 }
