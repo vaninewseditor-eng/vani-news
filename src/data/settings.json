@@ -39,6 +39,10 @@
   "ticker_color": "#d10a0a",
   "whatsapp_channel": "https://chat.whatsapp.com/Gz1JgXIpst7KDSbHyOT1P0",
   "telegram_channel": "",
+  "visitor_counter": {
+    "show": true,
+    "start": 60000
+  },
   "join_team": {
     "show": true,
     "form_url": "",
