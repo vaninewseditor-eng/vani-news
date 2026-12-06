@@ -4,13 +4,13 @@ excerpt: मुख्यमंत्री पुष्कर सिंह ध�
 category: pithoragarh
 author: kapil-bhatt
 date: 2026-12-06T15:00:00Z
-cover: ''
+cover: मुख्यमंत्री धामी का भव्य स्वागत.webp
 cover_alt: ''
 cover_caption: ''
 photos: []
 youtube: ''
 facebook: ''
-audio_file: /uploads/audio/मुख्यमंत्री धामी का भव्य स्वागत.webp
+audio_file: ''
 audio: ''
 tags:
   - मुनस्यारी
