@@ -19,20 +19,44 @@ const root = document.documentElement;
 const locale = root.dataset.locale || 'en-US';
 const timeZone = root.dataset.tz || undefined;
 
+// Sites with story audio change pages without reloading while audio plays (Astro's ClientRouter, see
+// Head.astro and AudioDock.astro), so the player keeps going. Everything that works on the page's own
+// elements therefore runs through everyPage(): once now, and again after each such page change. Listeners
+// on the whole document or window are added once, below, and work on every page.
+const pageInits: (() => void)[] = [];
+function everyPage(init: () => void) {
+  pageInits.push(init);
+  init();
+}
+const pageCleanups: (() => void)[] = [];
+document.addEventListener('astro:before-swap', () => {
+  pageCleanups.splice(0).forEach((fn) => fn());
+});
+document.addEventListener('astro:after-swap', () => {
+  // The new page's <html> replaces this one's attributes: put the reader's light/dark choice back.
+  try {
+    const t = localStorage.getItem('theme');
+    if (t) root.dataset.theme = t;
+  } catch {}
+  pageInits.forEach((init) => init());
+});
+
 /* ---------------------------------------------------------------- theme */
 const prefersDark = matchMedia('(prefers-color-scheme: dark)');
 const currentTheme = () => root.dataset.theme ?? (prefersDark.matches ? 'dark' : 'light');
-document.querySelectorAll('[data-theme-toggle]').forEach((btn) =>
-  btn.addEventListener('click', () => {
-    const next = currentTheme() === 'dark' ? 'light' : 'dark';
-    root.dataset.theme = next;
-    try {
-      localStorage.setItem('theme', next);
-    } catch {}
-  }),
-);
+document.addEventListener('click', (e) => {
+  if (!(e.target as Element).closest?.('[data-theme-toggle]')) return;
+  const next = currentTheme() === 'dark' ? 'light' : 'dark';
+  root.dataset.theme = next;
+  try {
+    localStorage.setItem('theme', next);
+  } catch {}
+});
+
+const rtf = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' });
 
 /* ------------------------------------------------------- date & header */
+everyPage(() => {
 document.querySelectorAll<HTMLElement>('[data-today]').forEach((el) => {
   el.textContent = new Intl.DateTimeFormat(locale, {
     weekday: 'long',
@@ -46,7 +70,9 @@ document.querySelectorAll<HTMLElement>('[data-today]').forEach((el) => {
 const sentinel = document.querySelector('.nav-sentinel');
 const stickyNav = document.querySelector('[data-sticky]');
 if (sentinel && stickyNav) {
-  new IntersectionObserver(([entry]) => stickyNav.classList.toggle('is-stuck', !entry.isIntersecting)).observe(sentinel);
+  const stuck = new IntersectionObserver(([entry]) => stickyNav.classList.toggle('is-stuck', !entry.isIntersecting));
+  stuck.observe(sentinel);
+  pageCleanups.push(() => stuck.disconnect());
 }
 
 // Keep the active section visible in horizontally-scrolling menus.
@@ -55,7 +81,8 @@ document
   .forEach((el) => el.scrollIntoView({ block: 'nearest', inline: 'center' }));
 
 /* --------------------------------------------------- slide-out menu */
-const drawer = document.querySelector<HTMLDialogElement>('dialog[data-drawer]');
+const currentDrawer = () => document.querySelector<HTMLDialogElement>('dialog[data-drawer]');
+const drawer = currentDrawer();
 if (drawer) {
   document.querySelectorAll('[data-drawer-open]').forEach((btn) => btn.addEventListener('click', () => drawer.showModal()));
   drawer.querySelectorAll('[data-drawer-close]').forEach((btn) => btn.addEventListener('click', () => drawer.close()));
@@ -100,7 +127,6 @@ document.querySelectorAll<HTMLElement>('[data-quotes]').forEach((el) => {
 });
 
 /* ------------------------------------------------------ relative times */
-const rtf = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' });
 document.querySelectorAll<HTMLTimeElement>('time[data-rel]').forEach((el) => {
   const seconds = (Date.now() - Date.parse(el.dateTime)) / 1000;
   if (!(seconds >= 0 && seconds < 172_800)) return;
@@ -109,6 +135,7 @@ document.querySelectorAll<HTMLTimeElement>('time[data-rel]').forEach((el) => {
   else if (seconds < 3600) el.textContent = rtf.format(-Math.floor(seconds / 60), 'minute');
   else if (seconds < 86_400) el.textContent = rtf.format(-Math.floor(seconds / 3600), 'hour');
   else el.textContent = rtf.format(-1, 'day');
+});
 });
 
 /* ------------------------------------------------------------ YouTube */
@@ -127,6 +154,7 @@ function parseYouTubeId(input = ''): string | undefined {
 }
 
 // Videos inserted inside a story body from the admin panel.
+everyPage(() => {
 document.querySelectorAll<HTMLElement>('.yt-embed[data-yt]').forEach((el) => {
   const id = parseYouTubeId(el.dataset.yt);
   if (!id) return el.remove();
@@ -147,6 +175,7 @@ document.querySelectorAll<HTMLImageElement>('img[data-yt-thumb]').forEach((img) 
   if (img.complete) check();
   else img.addEventListener('load', check, { once: true });
   img.addEventListener('error', fallback, { once: true });
+});
 });
 
 let warmed = false;
@@ -175,6 +204,7 @@ document.addEventListener('click', (e) => {
 });
 
 /* -------------------------------------------------------------- share */
+everyPage(() => {
 document.querySelectorAll<HTMLButtonElement>('[data-native-share]').forEach((btn) => {
   if (!navigator.share) return;
   btn.hidden = false;
@@ -197,6 +227,7 @@ document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((btn) =>
     }, 1800);
   }),
 );
+});
 
 /* --------------------------------------------------------- web stories */
 // Tapping a web story card opens it on top of the page in Google's AMP story player, which has a
@@ -282,6 +313,12 @@ document.addEventListener('click', (e) => {
   openStory(card.href);
 });
 addEventListener('popstate', () => closeStory(true));
+// A page change removes the open story with the old page.
+document.addEventListener('astro:before-swap', () => {
+  storyViewer = undefined;
+  storyHistory = false;
+  root.style.overflow = '';
+});
 addEventListener('keydown', (e) => {
   if (e.key === 'Escape') closeStory();
 });
@@ -307,6 +344,7 @@ function socialFrame(src: string, title: string): HTMLIFrameElement {
   frame.allowFullscreen = true;
   return frame;
 }
+everyPage(() => {
 document.querySelectorAll<HTMLElement>('.fb-embed[data-url]').forEach((el) => {
   let link: URL;
   try {
@@ -340,13 +378,14 @@ document.querySelectorAll<HTMLElement>('.ig-embed[data-url]').forEach((el) => {
   const kind = match[1].startsWith('reel') ? 'reel' : match[1];
   el.replaceChildren(socialFrame(`https://www.instagram.com/${kind}/${match[2]}/embed/captioned/`, 'Instagram'));
 });
+});
 
 /* ------------------------------------------------------ install as an app */
 // Android and desktop Chrome/Edge: the browser's own install prompt. iPhone/iPad: Safari has no install
 // button, so the bar explains "Share → Add to Home Screen". Hidden once installed, or for a week when closed.
 type InstallPrompt = Event & { prompt(): Promise<void> };
-const installBar = document.querySelector<HTMLElement>('[data-install-bar]');
-const installTriggers = document.querySelectorAll<HTMLElement>('[data-install-trigger]');
+const installBarEl = () => document.querySelector<HTMLElement>('[data-install-bar]');
+const installTriggers = () => document.querySelectorAll<HTMLElement>('[data-install-trigger]');
 const standalone = matchMedia('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
 const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 let installPrompt: InstallPrompt | undefined;
@@ -359,30 +398,35 @@ const installDismissed = () => {
   }
 };
 function showInstall(mode: 'prompt' | 'ios' | 'help', force = false) {
+  const installBar = installBarEl();
   if (!installBar || standalone || (!force && installDismissed())) return;
   installBar.dataset.mode = mode;
   installBar.hidden = false;
 }
 const hideInstall = () => {
+  const installBar = installBarEl();
   if (installBar) installBar.hidden = true;
 };
 
 addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault();
   installPrompt = e as InstallPrompt;
-  installTriggers.forEach((b) => (b.hidden = false));
+  installTriggers().forEach((b) => (b.hidden = false));
   setTimeout(() => showInstall('prompt'), 3000);
 });
 addEventListener('appinstalled', () => {
   installPrompt = undefined;
   hideInstall();
-  installTriggers.forEach((b) => (b.hidden = true));
+  installTriggers().forEach((b) => (b.hidden = true));
 });
 if (ios && !standalone) {
-  installTriggers.forEach((b) => (b.hidden = false));
   // A real install button (if the browser offers one) always wins over the iPhone steps.
   setTimeout(() => !installPrompt && showInstall('ios'), 5000);
 }
+// Install buttons on every page (the menu's "ऐप इंस्टॉल करें").
+everyPage(() => {
+  if (installPrompt || (ios && !standalone)) installTriggers().forEach((b) => (b.hidden = false));
+});
 
 document.addEventListener('click', async (e) => {
   const target = e.target as Element;
@@ -394,7 +438,7 @@ document.addEventListener('click', async (e) => {
     return;
   }
   if (!target.closest?.('[data-install-go], [data-install-trigger]')) return;
-  drawer?.close();
+  currentDrawer()?.close();
   if (installPrompt) {
     hideInstall();
     await installPrompt.prompt().catch(() => {});
@@ -422,6 +466,7 @@ if (document.documentElement.hasAttribute('data-protect')) {
 // widgets/FollowCard.astro shows the numbers typed in Settings. When a channel and an API key are
 // filled in, the live numbers replace them here (in the browser, so they stay fresh without a rebuild).
 // The answer is cached for six hours to keep well inside the free API quota.
+everyPage(() => {
 const followCard = document.querySelector<HTMLElement>('[data-follow][data-yt-channel][data-yt-key]');
 if (followCard) {
   const channel = followCard.dataset.ytChannel!;
@@ -466,10 +511,14 @@ if (followCard) {
       .catch(() => {}); // a wrong key or no network: the typed numbers stay on screen
   }
 }
+});
 
 /* ------------------------------------------------------------ ad slide show */
 // A place whose ads are marked "स्लाइड शो" (Settings → विज्ञापन) shows one ad at a time and
 // changes every 5 seconds. Without JavaScript they simply stay stacked, as before.
+const slideRestarts: (() => void)[] = [];
+document.addEventListener('visibilitychange', () => slideRestarts.forEach((fn) => fn()));
+everyPage(() => {
 document.querySelectorAll<HTMLElement>('.ad-slot[data-slide]').forEach((slot) => {
   const slides = [...slot.querySelectorAll<HTMLElement>('.ad')];
   if (slides.length < 2) return;
@@ -484,15 +533,27 @@ document.querySelectorAll<HTMLElement>('.ad-slot[data-slide]').forEach((slot) =>
   // Pause while the reader is looking at something else, or hovering over the ad.
   slot.addEventListener('mouseenter', () => clearInterval(timer));
   slot.addEventListener('mouseleave', () => (timer = setInterval(tick, 5000)));
-  document.addEventListener('visibilitychange', () => {
+  const restart = () => {
     clearInterval(timer);
     if (!document.hidden) timer = setInterval(tick, 5000);
+  };
+  slideRestarts.push(restart);
+  pageCleanups.push(() => {
+    clearInterval(timer);
+    slideRestarts.splice(slideRestarts.indexOf(restart), 1);
   });
+});
 });
 
 /* ------------------------------------------------------- subscribe popup */
 // Settings → फॉलो करने का पॉपअप. Shown once after a few seconds; closing it (or tapping a channel)
 // keeps it away for the number of days set in the admin. Nothing is stored anywhere but the browser.
+let closePopup: (() => void) | undefined;
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closePopup?.();
+});
+everyPage(() => {
+closePopup = undefined;
 const popup = document.querySelector<HTMLElement>('[data-subscribe-popup]');
 if (popup) {
   const KEY = 'subscribe-popup-until';
@@ -512,10 +573,11 @@ if (popup) {
   };
 
   if (!snoozed) {
-    setTimeout(() => {
+    const timer = setTimeout(() => {
       popup.hidden = false;
       requestAnimationFrame(() => popup.classList.add('is-on'));
     }, Math.max(0, delay) * 1000);
+    pageCleanups.push(() => clearTimeout(timer));
   }
 
   popup.addEventListener('click', (e) => {
@@ -523,7 +585,8 @@ if (popup) {
     if (target.closest('[data-subscribe-close]') || target === popup) close();
     else if (target.closest('[data-subscribe-go]')) close();
   });
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && !popup.hidden) close();
-  });
+  closePopup = () => {
+    if (!popup.hidden) close();
+  };
 }
+});

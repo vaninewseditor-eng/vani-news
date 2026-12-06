@@ -52,7 +52,9 @@ const color = audio ? (await getCategory(data.category)).color : '';
 }
 
 <script>
-  // Drive audio: Drive's own player, loaded only when the reader asks for it.
+  // Drive audio: Drive's own player, loaded only when the reader asks for it. (Runs again after a page
+  // change without reload, see Head.astro.)
+  function setUpDrive() {
   document.querySelectorAll<HTMLElement>('[data-drive-audio]').forEach((box) => {
     box.querySelector('[data-drive-open]')?.addEventListener('click', (e) => {
       const frame = document.createElement('iframe');
@@ -63,6 +65,9 @@ const color = audio ? (await getCategory(data.category)).color : '';
       (e.currentTarget as HTMLElement).replaceWith(frame);
     });
   });
+  }
+  setUpDrive();
+  document.addEventListener('astro:after-swap', setUpDrive);
 </script>
 
 <style>

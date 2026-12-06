@@ -1,6 +1,7 @@
 ---
 // Shared <head> content (SEO, social cards, app manifest, theme boot script) used by every theme Layout.
-import { settings } from '../lib/content';
+import { ClientRouter } from 'astro:transitions';
+import { getArticles, settings } from '../lib/content';
 import { url } from '../lib/url';
 import type { HeadProps } from '../lib/types';
 
@@ -20,6 +21,12 @@ const fullTitle = title ? `${title} | ${settings.site_title}` : `${settings.site
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL(image, Astro.site);
 const ld = jsonLd && JSON.stringify(jsonLd).replace(/</g, '\\u003c');
+// Sites with story audio get page changes without a reload, so the bottom audio player keeps playing while
+// the reader browses (AudioDock.astro decides when: only while audio is open). Other sites are unchanged.
+const hasAudio = (await getArticles()).some((a) => {
+  const d = a.data as { audio?: string | null; audio_file?: string | null };
+  return !!(d.audio?.trim() || d.audio_file?.trim());
+});
 ---
 
 <meta charset="utf-8" />
@@ -54,3 +61,4 @@ const ld = jsonLd && JSON.stringify(jsonLd).replace(/</g, '\\u003c');
   } catch {}
 </script>
 {ld && <script type="application/ld+json" set:html={ld} />}
+{hasAudio && <ClientRouter fallback="swap" />}

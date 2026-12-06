@@ -39,6 +39,7 @@ const start = Math.max(0, Math.floor(Number(vc?.start) || 0));
 }
 
 <script>
+  function showVisitors() {
   const box = document.querySelector<HTMLElement>('[data-visitors]');
   if (box) {
     const { ns = '', start = '0', locale = 'hi-IN' } = box.dataset;
@@ -68,6 +69,10 @@ const start = Math.max(0, Math.floor(Number(vc?.start) || 0));
       })
       .catch(() => box.remove());
   }
+  }
+  showVisitors();
+  // Sites with audio change pages without a reload (Head.astro): fill in the new page's counter too.
+  document.addEventListener('astro:after-swap', showVisitors);
 </script>
 
 <style>

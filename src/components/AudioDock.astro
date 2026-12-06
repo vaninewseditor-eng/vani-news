@@ -8,7 +8,7 @@
 import { t } from '../lib/i18n';
 ---
 
-<div class="aud-dock" data-audio-dock hidden data-pagefind-ignore>
+<div class="aud-dock" data-audio-dock hidden data-pagefind-ignore transition:persist="audio-dock">
   <div class="aud-dock__inner">
     <img class="aud-dock__cover" alt="" width="48" height="48" hidden />
     <button type="button" class="aud-dock__play" data-dock-toggle aria-label={t('listenNews')}>
@@ -124,6 +124,32 @@ import { t } from '../lib/i18n';
       sync();
     });
     for (const ev of ['play', 'pause', 'ended']) audio.addEventListener(ev, sync);
+
+    // Page changes (sites with audio use Astro's ClientRouter): while a story's audio is open, links
+    // change the page without a reload, so this bar — kept across pages by transition:persist — and the
+    // audio keep going. With no audio open, every link reloads normally, exactly as on other sites. Search
+    // and the admin always reload (their pages run their own scripts), and so does any form.
+    const router = () => !!document.querySelector('meta[name="astro-view-transitions-enabled"]');
+    document.addEventListener(
+      'click',
+      (e) => {
+        if (!router()) return;
+        const a = (e.target as Element | null)?.closest?.('a[href]');
+        if (!(a instanceof HTMLAnchorElement)) return;
+        const path = new URL(a.href, location.href).pathname;
+        if (!current || /\/(search|admin)(\/|$)/.test(path) || /\.(xml|json|apk|mp3|pdf)$/i.test(path)) a.setAttribute('data-astro-reload', '');
+        else a.removeAttribute('data-astro-reload');
+      },
+      true,
+    );
+    const markForms = () => document.querySelectorAll('form').forEach((f) => f.setAttribute('data-astro-reload', ''));
+    markForms();
+    document.addEventListener('astro:after-swap', () => {
+      markForms();
+      // The new page's <html> replaces this one's classes: keep the room made for the bar.
+      if (current) document.documentElement.classList.add('has-audio-dock');
+      sync();
+    });
   }
 </script>
 
