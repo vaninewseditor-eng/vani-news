@@ -4,13 +4,13 @@ excerpt: मुख्यमंत्री और उनके परिवा�
 category: pithoragarh
 author: kapil-bhatt
 date: 2026-12-06T15:50:00Z
-cover: ''
+cover: VANI NEWS_ विधायक पर मुकदमा दर्ज.webp
 cover_alt: ''
 cover_caption: ''
 photos: []
 youtube: ''
 facebook: ''
-audio_file: /uploads/audio/VANI NEWS_ विधायक पर मुकदमा दर्ज.webp
+audio_file: ''
 audio: ''
 tags:
   - हरीश धामी
