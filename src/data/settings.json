@@ -40,7 +40,7 @@
   "whatsapp_channel": "https://chat.whatsapp.com/Gz1JgXIpst7KDSbHyOT1P0",
   "telegram_channel": "",
   "visitor_counter": {
-    "show": true,
+    "show": false,
     "start": 100000
   },
   "join_team": {
