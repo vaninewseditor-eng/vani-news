@@ -9,7 +9,7 @@ cover_alt: ''
 cover_caption: ''
 photos: []
 youtube: ''
-facebook: ''
+facebook: https://www.facebook.com/share/v/1Fbi3WgSAt/
 audio_file: ''
 audio: ''
 tags:
