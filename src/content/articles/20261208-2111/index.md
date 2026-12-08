@@ -4,13 +4,13 @@ excerpt: पिथौरागढ़ के नागर बटगेरी ग�
 category: crime
 author: kapil-bhatt
 date: 2026-12-08T15:41:00Z
-cover: ''
+cover: भाई हत्या फैसले की सनसनीખೇಜ ихаҭ.webp
 cover_alt: ''
 cover_caption: ''
 photos: []
 youtube: ''
 facebook: ''
-audio_file: /uploads/audio/भाई हत्या फैसले की सनसनीખೇಜ ихаҭ.webp
+audio_file: ''
 audio: ''
 tags:
   - बेरीनाग
