@@ -1,0 +1,10 @@
+// Cloudflare Workers settings: upload the ready ./dist folder as it is (no adapter, no rebuild).
+// Keep "name" equal to this site's Worker name in the Cloudflare dashboard.
+{
+  "name": "vani-news",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  }
+}
