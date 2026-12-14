@@ -4,11 +4,11 @@ excerpt: VANI NEWS के विशेष कार्यक्रम ‘सी�
 category: rajniti
 author: kapil-bhatt
 date: 2026-12-14T06:47:00Z
-cover: ''
+cover: VANI NEWS_ सीधी बात – कपिल के साथ.webp
 cover_alt: ''
 cover_caption: ''
 photos: []
-youtube: ''
+youtube: https://youtu.be/D18S-6N4Lo0?si=a7i5IOUSZv5rWe8P
 facebook: ''
 audio_file: ''
 audio: ''
