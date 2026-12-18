@@ -7,9 +7,7 @@ date: 2026-12-18T15:12:00Z
 cover: High Court Road Protest News Thumbnail-185kb.webp
 cover_alt: ''
 cover_caption: ''
-photos:
-  - image: Screenshot 2026-12-18 203051.webp
-    caption: ''
+photos: []
 youtube: ''
 facebook: ''
 audio_file: ''
