@@ -49,7 +49,7 @@
     "title": "",
     "text": ""
   },
-  "auto_delete_days": 10,
+  "auto_delete_days": 0,
   "app": {
     "play_store": "",
     "app_store": "",
