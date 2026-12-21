@@ -67,6 +67,16 @@ const tickerStyle = tickerVars((settings as { ticker_color?: string }).ticker_co
 >
   <head>
     <Head {...head} />
+   
+<script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-DX1D2C3W3H"></script>
+<script is:inline>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){window.dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-DX1D2C3W3H');
+</script>
+
+
     <meta name="theme-color" content={brandColor ?? config.accent} />
     <slot name="head" />
   </head>
