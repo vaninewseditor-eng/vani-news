@@ -4,7 +4,7 @@ excerpt: शादी की शानदार वीडियोग्रा�
 category: staytuned
 author: kapil-bhatt
 date: 2026-12-23T16:34:00Z
-cover: RK Videos & Mixing Promotional Poster.webp
+cover: ''
 cover_alt: ''
 cover_caption: ''
 photos: []
@@ -15,7 +15,7 @@ audio: ''
 tags: []
 featured: false
 breaking: false
-draft: false
+draft: true
 ---
 
 संपर्क करें - कपिल भट्ट  +91 9410567590 ,9690142398
