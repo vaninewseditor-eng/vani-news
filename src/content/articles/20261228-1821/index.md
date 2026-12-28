@@ -4,13 +4,13 @@ excerpt: पिथौरागढ़ के कनालीछीना मे�
 category: pithoragarh
 author: kapil-bhatt
 date: 2026-12-28T12:51:00Z
-cover: ''
+cover: CM -180kb.webp
 cover_alt: ''
 cover_caption: ''
 photos: []
 youtube: ''
 facebook: ''
-audio_file: /uploads/audio/CM -180kb.webp
+audio_file: ''
 audio: ''
 tags:
   - पुष्कर सिंह धामी
