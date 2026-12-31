@@ -29,6 +29,16 @@
       "image": "/uploads/_ -180kb (4).webp",
       "link": "",
       "code": ""
+    },
+    {
+      "name": "kapil",
+      "active": true,
+      "placement": "sidebar",
+      "order": null,
+      "slide": false,
+      "image": "/uploads/VANI News Hindi New Year Greetings.webp",
+      "link": "",
+      "code": ""
     }
   ]
 }
