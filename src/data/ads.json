@@ -19,6 +19,16 @@
       "image": "/uploads/सीधी बात_ चुनावी विशेष कार्यक्रम.webp",
       "link": "",
       "code": ""
+    },
+    {
+      "name": "PD",
+      "active": true,
+      "placement": "sidebar",
+      "order": null,
+      "slide": false,
+      "image": "/uploads/_ -180kb (4).webp",
+      "link": "",
+      "code": ""
     }
   ]
 }
