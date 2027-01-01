@@ -35,7 +35,7 @@
       "active": true,
       "placement": "sidebar",
       "order": null,
-      "slide": true,
+      "slide": false,
       "image": "/uploads/VANI News Hindi New Year Greetings.webp",
       "link": "",
       "code": ""
