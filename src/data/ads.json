@@ -6,7 +6,7 @@
       "placement": "after-story",
       "order": null,
       "slide": false,
-      "image": "/uploads/WhatsApp Image 2026-12-30 at 2.56.57 PM.webp",
+      "image": "",
       "link": "",
       "code": ""
     },
@@ -53,7 +53,7 @@
     {
       "name": "ROHIT",
       "active": true,
-      "placement": "top",
+      "placement": "sidebar",
       "order": null,
       "slide": false,
       "image": "/uploads/WhatsApp Image 2027-01-01 at 5.03.35 PM-180kb.webp",
