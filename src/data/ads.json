@@ -35,7 +35,7 @@
       "active": true,
       "placement": "sidebar",
       "order": null,
-      "slide": false,
+      "slide": true,
       "image": "/uploads/VANI News Hindi New Year Greetings.webp",
       "link": "",
       "code": ""
@@ -47,6 +47,16 @@
       "order": null,
       "slide": false,
       "image": "/uploads/1002758813.webp",
+      "link": "",
+      "code": ""
+    },
+    {
+      "name": "ROHIT",
+      "active": true,
+      "placement": "top",
+      "order": null,
+      "slide": false,
+      "image": "/uploads/WhatsApp Image 2027-01-01 at 5.03.35 PM-180kb.webp",
       "link": "",
       "code": ""
     }
