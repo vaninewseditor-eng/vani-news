@@ -39,6 +39,16 @@
       "image": "/uploads/VANI News Hindi New Year Greetings.webp",
       "link": "",
       "code": ""
+    },
+    {
+      "name": "Abhilasha",
+      "active": true,
+      "placement": "sidebar",
+      "order": null,
+      "slide": false,
+      "image": "/uploads/1002758813.webp",
+      "link": "",
+      "code": ""
     }
   ]
 }
