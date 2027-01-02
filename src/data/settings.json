@@ -44,8 +44,8 @@
     "start": 100000
   },
   "join_team": {
-    "show": false,
-    "form_url": "https://docs.google.com/forms/d/e/1FAIpQLSda4utr7PCeVaH46Ok2XoKjG__YPSqiV4AAupm5KBdxmJHJ3w/viewform?usp=publish-editor",
+    "show": true,
+    "form_url": "https://docs.google.com/forms/d/11a84ztLLDSzbhDnL_isLdMQOVJmVCqrq2LGhZbvxYsU/edit",
     "title": "",
     "text": ""
   },
